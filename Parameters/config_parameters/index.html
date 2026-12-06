@@ -635,28 +635,22 @@ uorf4u has two pre-made configuration files: <em>uorf4u_eukaryotes.cfg</em> and 
 <strong>sd_window_length = 20</strong>; <em>[int] length of a region for SD sequence search.</em>  <br />
 <strong>check_assembly_annotation = False</strong>; [bool] retrieve or not the NCBI sequences annotation to be sure that annotated uORFs are not overlapped with known CDSs (can be overriden by <code>-annot</code> cmd parameter).</p>
 <p><strong><em>;[conserved ORFs searching]</em></strong><br />
-<strong>fast_searching = auto</strong>; <em>[bool(true or false) or 'auto'] use or not fast searching mode with less accuracy (needed for &gt;~200 sequences or &gt;~2000 ORFs). Can be also set as auto [default]. (can be overriden by <code>-fast</code> cmd parameter).</em><br />
-<strong>fast_searching_fraction_of_initial_genomes = 0.3</strong>; <em>[bool] fraction of input sequences that will be used as initial step in algorithm searching. Applied only if the fast_searching parameter is True.</em>  <br />
-<strong>orf_length_group_range = 0.25</strong>; <em>[float or int] orf's lengths window within conserved uORFs set can be annotated. If it's a float value [0-1] then the radius of window is a set percentage of the claster's length, while if it's int then the window radius is fixed.</em>  <br />
-<strong>orfs_presence_cutoff = 0.5</strong>; <em>[float] a set of ORFs will be returned only if they were found in a fraction of input sequences larger than this cutoff.</em>  <br />
-<strong>paths_identity_cutoff = 0.5</strong>; <em>[float] if two sets of found ORFs are ovelapped more than this cutoff, then only a set with a higher. score will be returned. (Helps to remove duplicates).</em>  <br />
-<strong>max_num_of_initial_genome_iteration = 100</strong>; <em>[int] similar to the fast_searching_fraction_of_initial_genomes parametr, but used with a normal mode for optimisation.</em>    </p>
-<p><strong><em>;[Pairwise alignment]</em></strong><br />
+<strong>orfs_presence_cutoff = 0.25</strong>; <em>[float] a set of ORFs will be returned only if they were found in a fraction of input sequences larger than this cutoff.</em>    </p>
+<p><strong><em>;[MMseqs parameters]</em></strong><br />
 <strong>alignment_type = aa</strong>; <em>[nt or aa] alignment type of uORFs during conservation analysis.</em>  <br />
 ; <em>Below listed global alignments parametersduring conservation analysis. uorf4u uses Bio.Align. package to perfome pairwise alignment of uORFs.</em>  <br />
-<strong>global_match_score = 1</strong>; <em>[float]</em><br />
-<strong>global_mismatch_score = -1</strong>; <em>[float]</em>  <br />
-<strong>global_open_gap_score = -1</strong>; <em>[float]</em><br />
-<strong>global_extend_gap_score = -1</strong>; <em>[float]</em>  <br />
-<strong>global_target_end_gap_score = -1</strong>; <em>[float]</em>  <br />
-<strong>global_query_end_gap_score = -1</strong>; <em>[float]</em>  <br />
-<strong>alignment_score_cutoff = 0</strong>; <em>[float] if a pairwise alignment score is larger than this cutoff then two uORFs are considered as aligned.</em>    </p>
+<strong>mmseqs_cluster_mode = 0</strong><br />
+<strong>mmseqs_cov_mode = 0</strong><br />
+<strong>mmseqs_min_seq_id = 0.5</strong><br />
+<strong>mmseqs_c = 0.7</strong><br />
+<strong>mmseqs_s = 7</strong>  </p>
 <p><strong><em>;[Multiple Sequence Alignment]</em></strong><br />
 <strong>consensus_threshold = 0.7</strong>;  <em>[float] treshold for MSA position to consider a nucleotide/amino acid as conserved in consensus sequence building.</em>  </p>
 <p><strong><em>;[Paths]</em></strong> <br />
 ;<em>Pathes to scripts and files used by the tool. {internal} means a folder uorf4u/uorf4u_data in the tool location.</em><br />
 <strong>ref_energies = {config_path}/energyRef-CCTCCT.json</strong>; <em>aSD-SD energy table downloaded from: <a href="10.1534/g3.116.032227">Yang et.al, 2016</a></em> <br />
 <strong>maft_binary = {config_path}/bin/mafft-mac/mafft.bat</strong>  <br />
+<strong>mmseqs_binary = {config_path}/bin/mmseqs_mac/bin/mmseqs</strong><br />
 <strong>palette = {config_path}/palette.txt</strong>  <br />
 <strong>colors_nt = {config_path}/colors_nt.txt</strong>  <br />
 <strong>colors_aa = {config_path}/colors_aa.txt</strong>    </p>

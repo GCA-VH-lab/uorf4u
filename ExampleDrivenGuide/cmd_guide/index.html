@@ -655,6 +655,7 @@
 <code>uorf4u --data</code> <br />
 <strong>If you work on a Linux machine</strong> after installation you should run: <code>uorf4u --linux</code><br />
 This command replaces the tools paths (maft) in the pre-made config files from the MacOS' version (default) to the Linux'. </p>
+<p><strong>Important note</strong>: Starting with version 1.0.0, uorf4u uses MMseqs2 clustering to identify conserved uORFs, enabling searches across large sets of sequences.</p>
 <h4 id="output-folder-structure">Output folder structure</h4>
 <p><img  src="img/output_folder_uorf4u.png" width="500"/></p>
 <hr />
@@ -696,7 +697,7 @@ We used <em>eukaryotes</em> mode by specifying the premade configuration file wi
 <p>You can use a fasta file with sequences as input as well.<br />
 Command example with a fasta file obtained from previous run as input:<br />
 <code>uorf4u -fa ATF4/upstream_sequences.fa -c eukaryotes</code>  </p>
-<p><strong>It is useful to note</strong> that when using nucleotide sequences as input, uORF4u can be used as a general conserved ORF search tool, that is, not necessarily upstream of any particular mORF. But be carefull with this mode, recommended range of sequences' length ~100-1000nt and number of sequences: 10-1000. <strong>uORF4u was not designed to perform conservation analysis on chromosome' size set of sequences.</strong></p>
+<p><strong>It is useful to note</strong> that when using nucleotide sequences as input, uORF4u can be used as a general conserved ORF search tool, that is, not necessarily upstream of any particular mORF.</p>
 
               
             </article>

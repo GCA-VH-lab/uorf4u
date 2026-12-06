@@ -701,15 +701,19 @@ Deactivate filtering ORFs by SD sequence presence. [default: True for 'prokaryot
 </li>
 <li>
 <p><code>-at</code> <em>aa|nt</em><br />
-Alignment type used by uorf4u for conserved ORFs searching [default: aa]. </p>
+Alignment type used by uorf4u for conserved ORFs searching [default: aa for prokaryotes, nt for eukaryotes]. </p>
+</li>
+<li>
+<p><code>-mmsi, --mmseqs-min-seq-id</code> <em>float</em>
+MMSeqs2 parameter for minimal sequence identity during [default: 0.4]</p>
+</li>
+<li>
+<p><code>-mc, --mmseqs-coveragez</code> <em>float</em>
+MMSeqs2 parameter for minimal coverage during [default: 0.7]</p>
 </li>
 <li>
 <p><code>-pc</code> <em>cutoff [0-1]</em><br />
 A cutoff of presence (number of ORFs in a list/number of sequences) for an ORFs set to be called conserved and returned [default: 0.4, set in the config].</p>
-</li>
-<li>
-<p><code>-fast</code><br />
-Fast searching mode with less accuracy (&gt;~300 sequences or &gt;~2000 ORFs).</p>
 </li>
 <li>
 <p><code>-o</code> <em>dirname</em><br />

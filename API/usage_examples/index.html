@@ -608,7 +608,7 @@
 <h1 id="short-example-drived-guide-to-uorf4u-api">Short example-drived guide to uorf4u API.</h1>
 <p>uorf4u has a simple API allowing it programmatic usage from within a python program. Below we descrive several Python snippets that mimic results of command-line calls.</p>
 <p><strong>Using a single RefSeq protein accession number as input in bacteria mode</strong>
-<div class="highlight"><pre><span></span><code><span class="kn">import</span> <span class="nn">uorf4u</span>
+<div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">uorf4u</span>
 
 <span class="n">parameters</span> <span class="o">=</span> <span class="n">uorf4u</span><span class="o">.</span><span class="n">manager</span><span class="o">.</span><span class="n">Parameters</span><span class="p">()</span>
 <span class="n">parameters</span><span class="o">.</span><span class="n">load_config</span><span class="p">(</span><span class="s2">&quot;bacteria&quot;</span><span class="p">)</span>  <span class="c1"># Load config (bacteria, eukaryotes or path)</span>
