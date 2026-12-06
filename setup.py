@@ -17,7 +17,7 @@ extra_files = package_files("uorf4u/uorf4u_data")
 extra_files.append("docs/pypi.md")
 
 setuptools.setup(name="uorf4u",
-      version="1.0.0",
+      version="1.0.1",
       description="A tool for short uORF annotation.",
       python_requires='>=3.7',
       url="https://art-egorov.github.io/uorf4u/",
