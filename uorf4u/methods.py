@@ -19,6 +19,9 @@ def adjust_paths_for_linux() -> None:
     """
     internal_dir = os.path.join(os.path.dirname(__file__), "uorf4u_data")
     config_files = ["uorf4u_eukaryotes.cfg", "uorf4u_bacteria.cfg"]
+    if not os.path.exists(os.path.join(internal_dir, "bin/mmseqs_linux")):
+        os.system(f"unzip -q -d {os.path.join(internal_dir, 'bin/')} "
+                f"{os.path.join(internal_dir, 'bin/mmseqs_linux.zip')}")
     for config_file in config_files:
         config_file_path = os.path.join(internal_dir, config_file)
         with open(config_file_path, "r+") as config:
