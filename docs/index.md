@@ -10,16 +10,19 @@
 **OS:** MacOS, Linux  
 **Python dependencies:** biopython, configs, argparse, pandas, statistics, logomaker, matplotlib, reportlab.  
 **Python version:** >= 3.7  
-**OS-level dependencies:** mafft (v7.490 is included in the package)  
+**OS-level dependencies:** mafft (v7.490 is included in the package), MMSeqs2 (included in the package)    
 **License:** CC0  
-**Version:** 0.9.7 (September 2025)
+**Version:** 1.0.0 (December 2026)
 
 **Web version is available at the Atkinson Lab Server Portal: [server.atkinson-lab.com/uorf4u](https://server.atkinson-lab.com)**
+
 
 ### Data analysis pipeline
 
 <img  src="img/uorf4u_workflow.png" width="400"/>
 
+
+**Important note**: Starting with version 1.0.0, uorf4u uses MMseqs2 clustering to identify conserved uORFs, enabling searches across large sets of sequences.
 
 ---
 
@@ -50,9 +53,6 @@ python3 -m pip install -e .
 If you find uorf4u useful, please cite:  
 Artyom. A. Egorov, Gemma C. Atkinson, **uORF4u: a tool for annotation of conserved upstream open reading frames**, *Bioinformatics, Volume 39, Issue 5, May 2023, btad323; doi: [10.1093/bioinformatics/btad323](https://doi.org/10.1093/bioinformatics/btad323)*
 
-## Conservation analysis algorithm
-
-<img  src="img/consrvation_analysis_uORF4u.png" width="650"/>
 
 ## Contact
 

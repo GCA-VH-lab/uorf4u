@@ -42,8 +42,9 @@ try:
     if parameters.arguments["filter_by_sd"]:
         upstream_seqs.filter_orfs_by_sd_annotation()
     upstream_seqs.save_annotated_orfs()
-    upstream_seqs.conserved_orf_searching()
-    upstream_seqs.filter_out_similar_paths()
+    upstream_seqs.mmseqs_search_for_conserved_uORFs()
+    #upstream_seqs.conserved_orf_searching()
+    #upstream_seqs.filter_out_similar_paths()
     upstream_seqs.run_msa()
     upstream_seqs.save_orfs_sequences()
     upstream_seqs.save_msa()

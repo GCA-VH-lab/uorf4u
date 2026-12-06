@@ -24,9 +24,11 @@ def adjust_paths_for_linux() -> None:
         with open(config_file_path, "r+") as config:
             config_txt = re.sub(r"/muscle5\.1\.macos_arm64", "/muscle5.1.linux_intel64", config.read())
             config_txt = re.sub(r"/mafft-mac/mafft\.bat", "/mafft-linux64/mafft.bat", config_txt)
+            config_txt = re.sub(r"mmseqs_mac/bin/mmseqs", "mmseqs_linux/bin/mmseqs", config.read())
             config.seek(0)
             config.truncate()
             config.write(config_txt)
+    print(f"⚙ paths were adjusted to linux")
     return None
 
 

@@ -18,6 +18,7 @@ import logomaker
 import matplotlib.pyplot as plt
 import matplotlib
 
+
 matplotlib.use('agg')
 import pandas
 import subprocess
@@ -738,11 +739,16 @@ class UpstreamSequences:
                     self.records[0].annotations["RefSeq"]:
                 if self.parameters.arguments["verbose"]:
                     print(f"📡 Retrieving assemblies' annotation...", file=sys.stdout)
-                for i in range(0, len(self.records), 100):
-                    useq_subset = [record for record in self.records[i:i + 100] if record.annotations["RefSeq"]]
+                for i in range(0, len(self.records), 25):
+                    print(f"Processing records {i} to {i + 25}...")
+                    useq_subset = [record for record in self.records[i:i + 25] if record.annotations["RefSeq"]]
                     locus_ids = [locus.annotations["locus_id"] for locus in useq_subset]
-                    handle = Bio.Entrez.efetch(db="nucleotide", id=locus_ids, rettype="gb", retmode="xml")
-                    handle_txt = handle.read().decode('utf-8')
+                    try:
+                        handle = Bio.Entrez.efetch(db="nucleotide", id=locus_ids, rettype="gb", retmode="xml")
+                        handle_txt = handle.read().decode('utf-8')
+                    except:
+                        handle = Bio.Entrez.efetch(db="nucleotide", id=locus_ids, rettype="gb", retmode="xml")
+                        handle_txt = handle.read().decode('utf-8') # second try
                     for useq_record in useq_subset:
                         useq_record.annotations["locus_annotation"] = Locus(useq_record.annotations["locus_id"],
                                                                             start_b=useq_record.annotations["start"],
@@ -772,14 +778,14 @@ class UpstreamSequences:
                                     "downstream_region_length"]) - start_codon_position
 
                                 if useq_record.annotations["RefSeq"]:
-                                    orf_id = f"{useq_record.annotations['locus_id']}," \
-                                             f"{useq_record.annotations['accession_number']}," \
+                                    orf_id = f"{useq_record.annotations['locus_id']}-" \
+                                             f"{useq_record.annotations['accession_number']}-" \
                                              f"{distance_sc}"
-                                    orf_name = f"{useq_record.annotations['label']},{distance_sc}"
+                                    orf_name = f"{useq_record.annotations['label']}_{distance_sc}"
                                     contig_id = useq_record.annotations['locus_id']
                                 else:
                                     distance_sc = useq_record.annotations["length"] - start_codon_position
-                                    orf_id = f"{useq_record.id},{distance_sc}"
+                                    orf_id = f"{useq_record.id}-{distance_sc}"
                                     if useq_record.description:
                                         orf_name = f"{useq_record.description}_{orf_id}"
                                     else:
@@ -822,18 +828,7 @@ class UpstreamSequences:
                                             current_orf.extended_orfs.append(annotated_orfs.id)
                                 break
             number_of_orfs = sum(len(i.annotations["ORFs"]) for i in self.records)
-            if self.parameters.arguments["fast_searching"] == "auto":
-                if len(self.records) < 5:
-                    self.parameters.arguments["fast_searching"] = False
-                elif (len(self.records) >= 100 or number_of_orfs > 1000):
-                    self.parameters.arguments["fast_searching"] = True
-                else:
-                    self.parameters.arguments["fast_searching"] = False
-            if self.parameters.arguments["fast_searching"]:
-                if number_of_orfs > 1000:
-                    self.parameters.arguments["fast_searching_skip"] = True
-                else:
-                    self.parameters.arguments["fast_searching_skip"] = False
+        
             if number_of_orfs == 0:
                 print(f"⛔Termination:\n\tNo ORF was annotated in upstream sequences."
                       f"\n\tThis run will be terminated.", file=sys.stderr)
@@ -928,6 +923,110 @@ class UpstreamSequences:
             return None
         except Exception as error:
             raise uorf4u.manager.uORF4uError("Unable to save annotated uORFs.") from error
+        
+    def mmseqs_search_for_conserved_uORFs(self) -> None:
+        """Cluster all proteins using mmseqs in order to define groups of homologues.
+
+        Returns:
+            None
+
+        """
+        if self.parameters.arguments["verbose"]:
+            print(f"○ Running mmseqs for conserved ORFs search in upstream sequences......", file=sys.stdout)
+        try:
+            if len(self.records) == 1:
+                            raise uorf4u.manager.uORF4uError("At least two sequences required to perform conservation analysis")
+            
+            all_orfs = []
+            number_of_useqs = len(self.records)
+            for useq_index in range(number_of_useqs):
+                useq_record = self.records[useq_index]
+                for orf in useq_record.annotations["ORFs"]:
+                    all_orfs.append(orf) 
+            orf_id_to_index = {orf.id: index for index, orf in enumerate(all_orfs)}
+            
+            orf_records = []
+            
+            for orf in all_orfs:
+                if self.parameters.arguments["alignment_type"] == "nt":
+                    new_record = Bio.SeqRecord.SeqRecord(seq=Bio.Seq.Seq(orf.nt_sequence), id=orf.id, description="")
+                elif self.parameters.arguments["alignment_type"] == "aa":
+                    new_record = Bio.SeqRecord.SeqRecord(seq=Bio.Seq.Seq(orf.aa_sequence), id=orf.id, description="")
+                orf_records.append(new_record)
+            
+            if not os.path.exists(self.parameters.arguments["output_dir"]):
+                os.mkdir(self.parameters.arguments["output_dir"])
+            mmseqs_output_folder = os.path.join(self.parameters.arguments["output_dir"], "mmseqs")
+            if os.path.exists(mmseqs_output_folder):
+                shutil.rmtree(mmseqs_output_folder)
+            os.mkdir(mmseqs_output_folder)
+            Bio.SeqIO.write(orf_records, os.path.join(mmseqs_output_folder, "input_seqs.fa"), "fasta")
+            mmseqs_output_folder_db = os.path.join(mmseqs_output_folder, "DB")
+            os.mkdir(mmseqs_output_folder_db)
+            mmseqs_stdout = open(os.path.join(mmseqs_output_folder, "mmseqs_stdout.txt"), "w")
+            mmseqs_stderr = open(os.path.join(mmseqs_output_folder, "mmseqs_stderr.txt"), "w")
+            subprocess.run([self.parameters.arguments["mmseqs_binary"], "createdb", os.path.join(mmseqs_output_folder, "input_seqs.fa"),
+                            os.path.join(mmseqs_output_folder_db, "sequencesDB")], stdout=mmseqs_stdout,
+                           stderr=mmseqs_stderr)
+            subprocess.run([self.parameters.arguments["mmseqs_binary"], "cluster",
+                            os.path.join(mmseqs_output_folder_db, "sequencesDB"),
+                            os.path.join(mmseqs_output_folder_db, "clusterDB"),
+                            os.path.join(mmseqs_output_folder_db, "tmp"),
+                            "--cluster-mode", str(self.parameters.arguments["mmseqs_cluster_mode"]),
+                            "--cov-mode", str(self.parameters.arguments["mmseqs_cov_mode"]),
+                            "--min-seq-id", str(self.parameters.arguments["mmseqs_min_seq_id"]),
+                            "-c", str(self.parameters.arguments["mmseqs_c"]),
+                            "-s", str(self.parameters.arguments["mmseqs_s"])], stdout=mmseqs_stdout, stderr=mmseqs_stderr)
+            subprocess.run([self.parameters.arguments["mmseqs_binary"], "createtsv",
+                            os.path.join(mmseqs_output_folder_db, "sequencesDB"),
+                            os.path.join(mmseqs_output_folder_db, "sequencesDB"),
+                            os.path.join(mmseqs_output_folder_db, "clusterDB"),
+                            os.path.join(mmseqs_output_folder, "mmseqs_clustering.tsv")],
+                           stdout=mmseqs_stdout, stderr=mmseqs_stderr)
+            mmseqs_clustering_results = pandas.read_table(os.path.join(mmseqs_output_folder, "mmseqs_clustering.tsv"),
+                                                      sep="\t", header=None, names=["cluster", "orf_id"])
+            num_of_unique_clusters = len(set(mmseqs_clustering_results["cluster"].to_list()))
+            num_of_proteins = len(mmseqs_clustering_results.index)
+            if self.parameters.arguments["verbose"]:
+                print(f"⦿ {num_of_unique_clusters} clusters for {num_of_proteins} sequences were found with mmseqs\n"
+                      f"\tmode of search: {self.parameters.arguments['alignment_type']}"
+                      f"\tmmseqs clustering results were saved to "
+                      f"{os.path.join(mmseqs_output_folder, 'mmseqs_clustering.tsv')}", file=sys.stdout)
+            
+            grouped_by_cluster = mmseqs_clustering_results.groupby("cluster")
+            conserved_groups = []
+            for cluster_id, group in grouped_by_cluster:
+                orf_ids = group["orf_id"].to_list()
+                orf_objects = [all_orfs[orf_id_to_index[orf_id]] for orf_id in orf_ids]
+                n_orfs = len(orf_objects)
+                sequence_ids = [orf.useq_index for orf in orf_objects]
+                n_loci = len(set(sequence_ids))
+                if n_loci / number_of_useqs >= self.parameters.arguments["orfs_presence_cutoff"] and n_loci > 1:
+                    conserved_group = Path(self.parameters)
+                    for orf in orf_objects:
+                        conserved_group.update(orf, 1)
+                        
+                    conserved_group.nunique_loci = n_loci
+                    conserved_group.loci_coverage = round(n_loci / number_of_useqs, 3)
+                    conserved_groups.append(conserved_group)
+                    
+            self.conserved_paths = conserved_groups
+            number_of_paths = len(self.conserved_paths)
+            if number_of_paths == 0:
+                print(f"⛔Termination:\n\tNo conserved ORFs set was found."
+                      f"\n\tThis run will be terminated.", file=sys.stderr)
+                if not os.path.exists(self.parameters.arguments["output_dir"]):
+                    os.mkdir(self.parameters.arguments["output_dir"])
+                with open(os.path.join(self.parameters.arguments["output_dir"], "report.txt"), "w") as report_f:
+                    report_f.write("Termination:\nNo conserved ORFs set was found.")
+                sys.exit()
+            if self.parameters.arguments["verbose"]:
+                print(f"✅ {number_of_paths} sets of conserved ORFs were found.", file=sys.stdout)
+            
+        except Exception as error:
+            raise uorf4u.manager.uORF4uError("Unable to run mmseqs clustering. In case you use a linux machine"
+                                               ",  have you run a post-install 'lovis4u --linux` command to switch to"
+                                               " the linux mmseqs binary?") from error
 
     def conserved_orf_searching(self) -> None:
         """Search for sets of conserved ORFs in upstream sequences.
@@ -1258,7 +1357,7 @@ class UpstreamSequences:
         try:
             colnames = "\t".join(
                 ["id", "length", "average_distance_to_the_ORF", "aa_alignment_length", "nt_alignment_length", "score",
-                 "number_of_orfs", "number_of_orfs/number_of_sequences", "consensus(aa)", "consensus(nt)",
+                 "number_of_uORFs", "num_of_sequences_with_uORF", "fraction_of_seqs_with_uORF", "consensus(aa)", "consensus(nt)",
                  "uORFs", "uORFs_annotations"])
             rows = [colnames]
             for path in self.conserved_paths:
@@ -1269,7 +1368,7 @@ class UpstreamSequences:
                 row = "\t".join(
                     [path.id, str(path.length), str(statistics.mean([i.distance for i in path.path])),
                      str(path.msa["aa"].get_alignment_length()), str(path.msa["nt"].get_alignment_length()),
-                     str(path.score), str(len(path)), str(round(len(path) / len(self.records), 3)),
+                     str(path.score), str(len(path)), str(path.nunique_loci),str(round(path.nunique_loci / len(self.records), 3)),
                      str(path.msa_consensus["aa"]), str(path.msa_consensus["nt"]), ', '.join([i.id for i in path.path]),
                      ', '.join(annotations)])
                 rows.append(row)
@@ -1547,6 +1646,8 @@ class Path:
     Attributes:
         parameters (uorf4u.manager.Parameters): Parameters' class object.
         path (list): List of the ORF class objects.
+        nunique_loci (int): Number of unique loci in the Path.
+        loci_coverage (float): Fraction of unique loci in the Path divided by total number of loci in the analysis.
         score (float): Score of the Path (calculated as sum of pairwise alignments scores of ORFs).
         msa (dict): Dict with Multiple sequence alignment (MSA, Bio.Align.MultipleSeqAlignment object) as values
             for different sequences (nt, aa, sd) as keys.
@@ -1567,6 +1668,8 @@ class Path:
         self.parameters = parameters
         self.path = []
         self.score = 0
+        self.nunique_loci = 0
+        self.loci_coverage = 0
         self.msa = dict()
         self.msa_consensus = dict()
         self.id = None
@@ -1663,8 +1766,8 @@ class Path:
             self.msa[seq_type], self.msa_consensus[seq_type] = msa, msa_consensus
 
             avr_distance = str(round(statistics.mean([i.distance for i in self.path])))
-            self.id = f"length-{self.msa['nt'].get_alignment_length()},score–{round(self.score)}," \
-                      f"num-of-orfs-{len(self.path)},avr_dist-{avr_distance}"
+            self.id = f"length-{self.msa['nt'].get_alignment_length()}_" \
+                      f"norf-{len(self.path)}_nloci-{self.nunique_loci}_avr_dist-{avr_distance}"
         return None
 
     def maft_msa(self) -> None:
@@ -1720,8 +1823,8 @@ class Path:
                 self.length = msa.get_alignment_length()
             self.msa[seq_type], self.msa_consensus[seq_type] = msa, msa_consensus
             avr_distance = str(round(statistics.mean([i.distance for i in self.path])))
-            self.id = f"length-{self.msa['nt'].get_alignment_length()},score–{round(self.score)}," \
-                      f"num_of_orfs-{len(self.path)},avr_dist-{avr_distance}"
+            self.id = f"length-{self.msa['nt'].get_alignment_length()}_" \
+                      f"nuorf-{len(self.path)}_nloci-{self.nunique_loci}_locicov-{self.loci_coverage}_avr_dist-{avr_distance}"
         return None
 
     def plot_msa(self) -> None:

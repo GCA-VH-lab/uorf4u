@@ -59,16 +59,18 @@ class AnnotationPlotManager:
             "orf_height"] * cm
         label_font_size = uorf4u.methods.string_height_to_font_size(label_height, "regular", self.parameters.arguments)
         self.additional_data["label_font_size"] = label_font_size
-        self.additional_data["ordered_upstream_sequences"] = [self.upstream_sequences[i] for i in
-                                                              [orf.useq_index for orf in self.path.path]]
+        unique_useq_indexes = list(set([orf.useq_index for orf in self.path.path]))
+        self.additional_data["selected_upstream_sequences"] = [self.upstream_sequences[i] for i in unique_useq_indexes]
+        
         max_label_width = max([reportlab.pdfbase.pdfmetrics.stringWidth(i.annotations["label"], "regular",
                                                                         label_font_size)
-                               for i in self.additional_data["ordered_upstream_sequences"]])
-        self.additional_data["number_of_sequences"] = len(self.path)
+                               for i in self.additional_data["selected_upstream_sequences"]])
+        self.additional_data["conserved_orf_ids"] = [orf.id for orf in self.path.path]
+        self.additional_data["number_of_sequences"] = self.path.nunique_loci
         self.additional_data["max_upstream_sequence_length"] = max(
-            i.annotations["upstream_region_length"] for i in self.additional_data["ordered_upstream_sequences"])
+            i.annotations["upstream_region_length"] for i in self.additional_data["selected_upstream_sequences"])
         self.additional_data["max_downstream_sequence_length"] = max(
-            i.annotations["downstream_region_length"] for i in self.additional_data["ordered_upstream_sequences"])
+            i.annotations["downstream_region_length"] for i in self.additional_data["selected_upstream_sequences"])
         window_size_nt = self.additional_data["max_upstream_sequence_length"] + self.additional_data[
             "max_downstream_sequence_length"]
         if self.parameters.arguments["annotation_width"] == "auto":
@@ -103,10 +105,13 @@ class AnnotationPlotManager:
         self.coordinate_system["figure_height"] += title_track.needed_y_space()
         """
         for index in range(self.additional_data["number_of_sequences"]):
-            upstream_sequence = self.additional_data["ordered_upstream_sequences"][index]
-            conserved_orf = self.path.path[index]
+            upstream_sequence = self.additional_data["selected_upstream_sequences"][index]
+            conserved_orfs = []
+            for orf in upstream_sequence.annotations["ORFs"]:
+                if orf.id in self.additional_data["conserved_orf_ids"]:
+                    conserved_orfs.append(orf)
             sequence_loader = SequencesLoader(self.parameters)
-            sequence_loader.prepare_data(upstream_sequence, conserved_orf, self.coordinate_system, self.additional_data)
+            sequence_loader.prepare_data(upstream_sequence, conserved_orfs, self.coordinate_system, self.additional_data)
             track = sequence_loader.create_track()
             self.tracks.append(track)
             self.coordinate_system["figure_height"] += track.needed_y_space()
@@ -319,7 +324,7 @@ class SequenceVis(Track):
         # Other ORFs:
         for orf in self.visualisation_data["annotated_orfs"]:
             orf_dict = self.visualisation_data["orfs_coordinates_dict"][orf]
-            if orf != self.visualisation_data["conserved_orf"]:
+            if orf not in self.visualisation_data["conserved_orfs"]:
                 fill_color = None
                 stroke_color = uorf4u.methods.get_color("other_uorfs_stroke_color", self.parameters.arguments)
 
@@ -591,7 +596,7 @@ class SequencesLoader(Loader):
         """
         super().__init__(parameters)
 
-    def prepare_data(self, upstream_sequence: Bio.SeqRecord.SeqRecord, conserved_orf, coordinate_system: dict,
+    def prepare_data(self, upstream_sequence: Bio.SeqRecord.SeqRecord, conserved_orfs: list, coordinate_system: dict,
                      additional_data: dict) -> dict:
         """Prepare data for a Title visualisation track.
 
@@ -633,9 +638,9 @@ class SequencesLoader(Loader):
                                                                                    coordinate_system) for i in
                                                        upstream_sequence.annotations["ORFs"]])}
         prepared_data["useq_label"] = upstream_sequence.annotations["label"]
-        prepared_data["annotated_orfs"] = [orf for orf in upstream_sequence.annotations["ORFs"] if orf != conserved_orf]
-        prepared_data["annotated_orfs"].append(conserved_orf)
-        prepared_data["conserved_orf"] = conserved_orf
+        prepared_data["annotated_orfs"] = [orf for orf in upstream_sequence.annotations["ORFs"] if orf not in conserved_orfs]
+        prepared_data["annotated_orfs"].extend(conserved_orfs)
+        prepared_data["conserved_orfs"] = conserved_orfs
         if self.parameters.arguments["check_assembly_annotation"] and upstream_sequence.annotations["RefSeq"]:
             prepared_data["CDSs"] = [i for i in upstream_sequence.annotations["locus_annotation"].CDSs if
                                      i["relative_start"] != upstream_sequence.annotations["upstream_region_length"]]

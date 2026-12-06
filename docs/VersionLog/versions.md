@@ -1,5 +1,8 @@
 # Version log
-* **Ver 0.9.7** - 16 Sep 2025
+* **Ver 1.0.0** - 6 December 2026
+	* Now MMseqs2 clustering is used to find conserved uORF sets.
+	* With this mode, multiple homologous uORFs for single upstream seqeunce can be detected and displayed.
+* Ver 0.9.7 - 16 Sep 2025
 	* Option to specify alternative start codons is now available with the config files
 * Ver 0.9.6 - 21 Jan 2025
 	* Bug fixes due to the update of packages.

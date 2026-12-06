@@ -8,6 +8,7 @@ Here we show several usage examples of the uorf4u command-line interface for two
 **If you work on a Linux machine** after installation you should run: `uorf4u --linux`  
 This command replaces the tools paths (maft) in the pre-made config files from the MacOS' version (default) to the Linux'. 
 
+**Important note**: Starting with version 1.0.0, uorf4u uses MMseqs2 clustering to identify conserved uORFs, enabling searches across large sets of sequences.
 
 #### Output folder structure
 
@@ -78,4 +79,4 @@ You can use a fasta file with sequences as input as well.
 Command example with a fasta file obtained from previous run as input:  
 `uorf4u -fa ATF4/upstream_sequences.fa -c eukaryotes`  
 
-**It is useful to note** that when using nucleotide sequences as input, uORF4u can be used as a general conserved ORF search tool, that is, not necessarily upstream of any particular mORF. But be carefull with this mode, recommended range of sequences' length ~100-1000nt and number of sequences: 10-1000. **uORF4u was not designed to perform conservation analysis on chromosome' size set of sequences.**
+**It is useful to note** that when using nucleotide sequences as input, uORF4u can be used as a general conserved ORF search tool, that is, not necessarily upstream of any particular mORF.
