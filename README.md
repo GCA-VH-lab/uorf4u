@@ -8,11 +8,11 @@
 
 **Programming language:** Python3   
 **OS:** MacOS, Linux  
-**Python dependencies:** biopython, configs, argparse, pandas, statistics, logomaker, matplotlib, reportlab.  
+**Python dependencies:** biopython, configs, argparse, pandas, statistics, logomaker, seaborn, matplotlib, reportlab.  
 **Python version:** >= 3.7  
 **OS-level dependencies:** mafft (v7.490 is included in the package), MMSeqs2 (included in the package)    
 **License:** CC0  
-**Version:** 1.0.1 (December 2026)
+**Version:** 1.0.2 (December 2026)
 
 **Web version is available at the Atkinson Lab Server Portal: [server.atkinson-lab.com/uorf4u](https://server.atkinson-lab.com)**
 
@@ -21,6 +21,9 @@
 ### Data analysis pipeline: 
 
 <img  src="docs/img/uorf4u_workflow.png" width="360"/>
+
+
+**Note**: Starting with version 1.0.0, uorf4u uses MMseqs2 clustering to identify conserved uORFs, enabling searches across large sets of sequences.
 
 ## Installation 🛠️
 

@@ -8,7 +8,7 @@ Here we show several usage examples of the uorf4u command-line interface for two
 **If you work on a Linux machine** after installation you should run: `uorf4u --linux`  
 This command replaces the tools paths (maft) in the pre-made config files from the MacOS' version (default) to the Linux'. 
 
-**Important note**: Starting with version 1.0.0, uorf4u uses MMseqs2 clustering to identify conserved uORFs, enabling searches across large sets of sequences.
+**Important note**: Starting with version 1.0.0, uorf4u uses MMseqs2 clustering to identify conserved uORFs, enabling searches across large sets of sequences. To set the minimum protein sequence identity and coverage thresholds for clustering, use `-mmsi` (`--mmseqs-min-seq-id`) and `-mc` (`--mmseqs-coverage`), respectively.
 
 #### Output folder structure
 
@@ -66,7 +66,7 @@ uORF4u finds both uORFs and returns (as always) MSA plots ([**uORF1 nt**](img/AT
 
 Let's use again a subset of the found homologues to get a compact output.   
 ```
-uorf4u -hl NP_001666.2 XP_036720744.1 XP_024434925.1 XP_034632036.1 XP_008703764.1 XP_034983127.1 XP_019400505.1 XP_003989324.2 XP_003419800.1 XP_019302483.1 XP_047407736.1 XP_032062344.1 -c eukaryotes
+uorf4u -mmsi 0.25 -mc 0.8 -hl NP_001666.2 XP_036720744.1 XP_024434925.1 XP_034632036.1 XP_008703764.1 XP_034983127.1 XP_019400505.1 XP_003989324.2 XP_003419800.1 XP_019302483.1 XP_047407736.1 XP_032062344.1 -c eukaryotes
 ```  
 
 <img  src="img/ATF4_selected_proteins.png" width="600"/>

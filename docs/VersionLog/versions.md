@@ -1,4 +1,6 @@
 # Version log
+* **Ver 1.0.2** - 7 December 2026
+	* Visualisation of all loci with uORF clusters is introduced.
 * **Ver 1.0.1** - 6 December 2026
 	* linux path adjusting error fixed
 * **Ver 1.0.0** - 6 December 2026

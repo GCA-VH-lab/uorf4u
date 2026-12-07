@@ -998,6 +998,8 @@ class UpstreamSequences:
             for cluster_id, group in grouped_by_cluster:
                 orf_ids = group["orf_id"].to_list()
                 orf_objects = [all_orfs[orf_id_to_index[orf_id]] for orf_id in orf_ids]
+                for orf in orf_objects:
+                    orf.protein_cluster = cluster_id
                 n_orfs = len(orf_objects)
                 sequence_ids = [orf.useq_index for orf in orf_objects]
                 n_loci = len(set(sequence_ids))
@@ -1501,6 +1503,12 @@ class UpstreamSequences:
                 annotation_plot_manager.define_x_axis_coordinate_system()
                 annotation_plot_manager.create_tracks()
                 annotation_plot_manager.plot(output_file_name)
+            output_file_name = os.path.join(output_dir, "merged_visualisation_of_all_loci.pdf")
+            annotation_plot_manager = uorf4u.drawing_annotation.AnnotationPlotManager(self.conserved_paths, self.records,self.parameters, mode = "merged")
+            annotation_plot_manager.define_x_axis_coordinate_system()
+            annotation_plot_manager.create_tracks()
+            annotation_plot_manager.plot(output_file_name)
+            
             if self.parameters.arguments["verbose"]:
                 print(f"💌 Annotation figures were saved to the folder: {os.path.basename(output_dir)}",
                       file=sys.stdout)
@@ -1546,6 +1554,7 @@ class ORF:
         id (str): identifier of the ORF. Format: locus_id_accession_number_distance_from_the_start_codon_to_the_main_orf
         name (str): name of the ORF. Format: useq_name_distance_from_the_start_codon_to_the_main_orf
         sequence_id (str): identifier of the ORF's sequence (locus id from the ncbi database).
+        protein_cluster (str): identifier of the protein cluster to which the ORF belongs.
         start (int): start position of the ORF on the locus (0-based).
         stop (int): stop position of the ORF on the locus (0-based).
         length (int): ORF's nucleotide sequence length.
@@ -1585,6 +1594,7 @@ class ORF:
         self.distance = distance
         self.id = id
         self.sequence_id = id.split(":")[0]
+        self.protein_cluster = "-"
         self.start = start
         self.stop = stop
         self.length = len(nt_sequence)

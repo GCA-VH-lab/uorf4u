@@ -17,7 +17,7 @@ extra_files = package_files("uorf4u/uorf4u_data")
 extra_files.append("docs/pypi.md")
 
 setuptools.setup(name="uorf4u",
-      version="1.0.1",
+      version="1.0.2",
       description="A tool for short uORF annotation.",
       python_requires='>=3.7',
       url="https://art-egorov.github.io/uorf4u/",
@@ -26,7 +26,7 @@ setuptools.setup(name="uorf4u",
       license="WTFPL",
       packages=["uorf4u"],
       package_data={"uorf4u": extra_files},
-      install_requires=["biopython", "configs", "statistics", "logomaker==0.8", "matplotlib", "pandas==1.4.0",
+      install_requires=["biopython", "configs", "seaborn", "statistics", "logomaker==0.8", "matplotlib", "pandas==1.4.0",
                         "numpy==1.26.4", "reportlab", "msa4u"],
       long_description=long_description,
       long_description_content_type="text/markdown",

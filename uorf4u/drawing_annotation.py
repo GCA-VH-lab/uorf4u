@@ -9,6 +9,9 @@ import reportlab.pdfbase.ttfonts
 import reportlab.pdfbase.pdfmetrics
 import Bio.Seq
 
+import seaborn
+import random
+
 reportlab.rl_config.warnOnMissingFontGlyphs = 0
 
 import uorf4u.methods
@@ -32,7 +35,7 @@ class AnnotationPlotManager:
 
     """
 
-    def __init__(self, path, upstream_sequences: list, parameters: uorf4u.manager.Parameters):
+    def __init__(self, path, upstream_sequences: list, parameters: uorf4u.manager.Parameters, mode = "default"):
         """Create a AnnotationPlotManager object.
 
         Arguments:
@@ -46,6 +49,9 @@ class AnnotationPlotManager:
         self.parameters = parameters
         self.coordinate_system = dict()
         self.additional_data = dict()
+        self.mode = mode
+        self.additional_data["mode"] = mode
+            
 
     def define_x_axis_coordinate_system(self) -> None:
         """Define coordinate system.
@@ -59,14 +65,50 @@ class AnnotationPlotManager:
             "orf_height"] * cm
         label_font_size = uorf4u.methods.string_height_to_font_size(label_height, "regular", self.parameters.arguments)
         self.additional_data["label_font_size"] = label_font_size
-        unique_useq_indexes = list(set([orf.useq_index for orf in self.path.path]))
+        
+        
+        if self.mode == "merged":
+            unique_useq_indexes = [i for i in range(len(self.upstream_sequences))]
+        else:
+            unique_useq_indexes = list(set([orf.useq_index for orf in self.path.path]))
+            
         self.additional_data["selected_upstream_sequences"] = [self.upstream_sequences[i] for i in unique_useq_indexes]
         
         max_label_width = max([reportlab.pdfbase.pdfmetrics.stringWidth(i.annotations["label"], "regular",
                                                                         label_font_size)
                                for i in self.additional_data["selected_upstream_sequences"]])
-        self.additional_data["conserved_orf_ids"] = [orf.id for orf in self.path.path]
-        self.additional_data["number_of_sequences"] = self.path.nunique_loci
+        
+        
+        if self.mode == "merged":
+            self.additional_data["orf_id_to_cluster_dict"] = dict()
+            self.additional_data["conserved_orf_ids"] = []
+            for path in self.path:
+                self.additional_data["conserved_orf_ids"].extend([orf.id for orf in path.path])
+            self.additional_data["number_of_sequences"] = len(self.upstream_sequences)
+            for useq in self.upstream_sequences:
+                for orf in useq.annotations["ORFs"]:
+                        self.additional_data["orf_id_to_cluster_dict"][orf.id] = orf.protein_cluster
+            conserved_clusters = set([self.additional_data["orf_id_to_cluster_dict"][orf_id] for orf_id in self.additional_data["conserved_orf_ids"]])
+            n_conserved_clusters = len(conserved_clusters)
+            other_clusters = set([orf.protein_cluster for useq in self.upstream_sequences for orf in useq.annotations["ORFs"]]) - conserved_clusters
+            n_other_clusters = len(other_clusters)
+            colors_for_conserved_clusters_rgb = seaborn.color_palette("hls", n_conserved_clusters, desat=1)
+            colors_for_others_rgb = seaborn.color_palette("hls", n_other_clusters, desat=0.5)
+            colors_for_conserved_clusters_rgb_alpha07 = [(*i, 0.7) for i in colors_for_conserved_clusters_rgb]
+            colors_for_others_rgb_alpha_03 = [(*i, 0.3) for i in colors_for_others_rgb]
+            
+            self.additional_data["orf_cluster_to_color_dict"] = dict()
+            for cluster_id, color in zip(conserved_clusters, colors_for_conserved_clusters_rgb_alpha07):
+                self.additional_data["orf_cluster_to_color_dict"][cluster_id] = color
+            for cluster_id, color in zip(other_clusters, colors_for_others_rgb_alpha_03):
+                self.additional_data["orf_cluster_to_color_dict"][cluster_id] = color   
+
+            
+        else:
+            self.additional_data["conserved_orf_ids"] = [orf.id for orf in self.path.path]
+            self.additional_data["number_of_sequences"] = self.path.nunique_loci
+            
+            
         self.additional_data["max_upstream_sequence_length"] = max(
             i.annotations["upstream_region_length"] for i in self.additional_data["selected_upstream_sequences"])
         self.additional_data["max_downstream_sequence_length"] = max(
@@ -326,10 +368,16 @@ class SequenceVis(Track):
             orf_dict = self.visualisation_data["orfs_coordinates_dict"][orf]
             if orf not in self.visualisation_data["conserved_orfs"]:
                 fill_color = None
+                if self.visualisation_data["mode"] == "merged":
+                    cluster_id = orf.protein_cluster
+                    fill_color = self.visualisation_data["orf_cluster_to_color_dict"][cluster_id]
                 stroke_color = uorf4u.methods.get_color("other_uorfs_stroke_color", self.parameters.arguments)
 
             else:
                 fill_color = uorf4u.methods.get_color("conserved_uorfs_fill_color", self.parameters.arguments)
+                if self.visualisation_data["mode"] == "merged":
+                    cluster_id = orf.protein_cluster
+                    fill_color = self.visualisation_data["orf_cluster_to_color_dict"][cluster_id]
                 stroke_color = uorf4u.methods.get_color("conserved_uorfs_stroke_color", self.parameters.arguments)
             self.orf_object(canvas, orf_dict["x_start"], orf_dict["x_stop"], y_c, orf_dict["strand"], orf_height,
                             orf_dict["left_out"], orf_dict["right_out"], fill_color, stroke_color)
@@ -611,6 +659,9 @@ class SequencesLoader(Loader):
 
         """
         prepared_data = dict()
+        prepared_data["mode"] = additional_data["mode"]
+        if additional_data["mode"] == "merged":
+            prepared_data["orf_cluster_to_color_dict"] = additional_data["orf_cluster_to_color_dict"]
         max_upstream_sequence_length = additional_data["max_upstream_sequence_length"]
         prepared_data["coordinate_system"] = coordinate_system
         prepared_data["label_font_size"] = additional_data["label_font_size"]
