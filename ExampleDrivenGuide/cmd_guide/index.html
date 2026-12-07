@@ -655,7 +655,7 @@
 <code>uorf4u --data</code> <br />
 <strong>If you work on a Linux machine</strong> after installation you should run: <code>uorf4u --linux</code><br />
 This command replaces the tools paths (maft) in the pre-made config files from the MacOS' version (default) to the Linux'. </p>
-<p><strong>Important note</strong>: Starting with version 1.0.0, uorf4u uses MMseqs2 clustering to identify conserved uORFs, enabling searches across large sets of sequences.</p>
+<p><strong>Important note</strong>: Starting with version 1.0.0, uorf4u uses MMseqs2 clustering to identify conserved uORFs, enabling searches across large sets of sequences. To set the minimum protein sequence identity and coverage thresholds for clustering, use <code>-mmsi</code> (<code>--mmseqs-min-seq-id</code>) and <code>-mc</code> (<code>--mmseqs-coverage</code>), respectively.</p>
 <h4 id="output-folder-structure">Output folder structure</h4>
 <p><img  src="img/output_folder_uorf4u.png" width="500"/></p>
 <hr />
@@ -689,7 +689,7 @@ We used <em>eukaryotes</em> mode by specifying the premade configuration file wi
 <img  src="img/ATF4_uorf1_logo.png" width="270"/></p>
 <p><strong>Using a list of homologues as input</strong></p>
 <p>Let's use again a subset of the found homologues to get a compact output. <br />
-<div class="highlight"><pre><span></span><code>uorf4u -hl NP_001666.2 XP_036720744.1 XP_024434925.1 XP_034632036.1 XP_008703764.1 XP_034983127.1 XP_019400505.1 XP_003989324.2 XP_003419800.1 XP_019302483.1 XP_047407736.1 XP_032062344.1 -c eukaryotes
+<div class="highlight"><pre><span></span><code>uorf4u -mmsi 0.25 -mc 0.8 -hl NP_001666.2 XP_036720744.1 XP_024434925.1 XP_034632036.1 XP_008703764.1 XP_034983127.1 XP_019400505.1 XP_003989324.2 XP_003419800.1 XP_019302483.1 XP_047407736.1 XP_032062344.1 -c eukaryotes
 </code></pre></div></p>
 <p><img  src="img/ATF4_selected_proteins.png" width="600"/></p>
 <p><em>Note</em>: unfortunately, animal's emojis were added manually. </p>
