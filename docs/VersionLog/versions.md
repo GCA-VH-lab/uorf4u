@@ -1,5 +1,5 @@
 # Version log
-* **Ver 1.0.01** - 6 December 2026
+* **Ver 1.0.1** - 6 December 2026
 	* linux path adjusting error fixed
 * **Ver 1.0.0** - 6 December 2026
 	* Now MMseqs2 clustering is used to find conserved uORF sets.
